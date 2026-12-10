@@ -60,12 +60,18 @@ class Category(models.Model):
         return self.name
 
     def clean(self) -> None:
-        if (
-            self.pk
-            and self.parent_id
-            and self.parent_id in self.descendant_ids(self.pk)
-        ):
+        if self.creates_cycle(self.parent_id):
             raise ValidationError({"parent": _("Category cannot be its own ancestor.")})
+
+    def creates_cycle(self, parent_id: int | None) -> bool:
+        """True if moving this category under ``parent_id`` would create a cycle.
+
+        A new category has no descendants, so it can never create one. The
+        descendant ids include the category itself, so parent == self counts too.
+        """
+        if self.pk is None or parent_id is None:
+            return False
+        return parent_id in self.descendant_ids(self.pk)
 
     @classmethod
     def descendant_ids(cls, category_id: int) -> list[int]:
@@ -91,7 +97,7 @@ class Product(models.Model):
         related_name="products",
         on_delete=models.PROTECT,
     )
-    name = models.CharField(_("name"), max_length=255)
+    title = models.CharField(_("title"), max_length=255)
     description = models.TextField(_("description"))
     image = models.ImageField(
         _("image"),
@@ -125,14 +131,20 @@ class Product(models.Model):
             ),
         ]
         indexes = [
+            # Trigram indexes serve the case-insensitive substring search on
+            # title and SKU (icontains compiles to UPPER(col) LIKE UPPER(%s)).
             GinIndex(
-                OpClass(Upper("name"), name="gin_trgm_ops"),
-                name="product_name_trgm_idx",
+                OpClass(Upper("title"), name="gin_trgm_ops"),
+                name="product_title_trgm_idx",
+            ),
+            GinIndex(
+                OpClass(Upper("sku"), name="gin_trgm_ops"),
+                name="product_sku_trgm_idx",
             ),
         ]
 
     def __str__(self) -> str:
-        return self.name
+        return self.title
 
     def save(self, *args, **kwargs) -> None:
         if self.sku:
