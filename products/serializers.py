@@ -9,8 +9,6 @@ class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
         fields = ["id", "name", "parent", "created_at", "updated_at"]
-        # DRF's generated UniqueTogetherValidator skips rows whose parent is NULL,
-        # so root categories would slip through it. validate() checks instead.
         validators = []
 
     def validate(self, attrs):
