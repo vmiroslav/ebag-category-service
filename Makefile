@@ -12,6 +12,9 @@ migrate:
 seed:
 	docker compose exec app python manage.py seed
 
+superuser:
+	docker compose exec app python manage.py createsuperuser
+
 test:
 	docker compose exec app pytest --cov=products
 

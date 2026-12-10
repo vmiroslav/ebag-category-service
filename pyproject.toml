@@ -11,7 +11,8 @@ dependencies = [
     "djangorestframework>=3.18.3",
     "drf-spectacular>=0.30.0",
     "gunicorn>=27.0.1",
-    "psycopg>=3.3.10",
+    "pillow>=13.0.0",
+    "psycopg[binary]>=3.3.10",
 ]
 
 [dependency-groups]
@@ -22,3 +23,10 @@ dev = [
     "pytest-django>=4.14.0",
     "ruff>=0.17.6",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# Django Meta options (ordering, constraints, indexes) are class-level lists by design.
+"**/models.py" = ["RUF012"]
+
+[tool.ruff]
+extend-exclude = ["**/migrations/*"]
