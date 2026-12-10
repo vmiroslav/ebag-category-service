@@ -24,9 +24,14 @@ dev = [
     "ruff>=0.17.6",
 ]
 
-[tool.ruff.lint.per-file-ignores]
-# Django Meta options (ordering, constraints, indexes) are class-level lists by design.
-"**/models.py" = ["RUF012"]
+[tool.ruff.lint]
+# Django and DRF declare options as class-level lists (Meta.fields, parser_classes, ...).
+ignore = ["RUF012"]
 
 [tool.ruff]
 extend-exclude = ["**/migrations/*"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py"]
+addopts = "--strict-markers"
